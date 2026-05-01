@@ -1,0 +1,38 @@
+.bottom-nav {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  max-width: 600px;
+  background: white;
+  display: flex;
+  justify-content: space-around;
+  padding: 0.8rem 0;
+  box-shadow: 0 -4px 15px rgba(0,0,0,0.05);
+  z-index: 1000;
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.75rem;
+  color: #777;
+  transition: color 0.3s ease;
+  font-weight: 500;
+}
+
+.nav-item .icon {
+  font-size: 1.5rem;
+  margin-bottom: 4px;
+}
+
+.nav-item.active {
+  color: var(--primary-color);
+  font-weight: bold;
+}
+
+.nav-item.active .icon {
+  filter: sepia(1) hue-rotate(110deg) saturate(1.5);
+}

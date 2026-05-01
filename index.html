@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <link rel="manifest" href="manifest.json">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PetFinder - Mascotas</title>
+  
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css?v=1234" />
+</head>
+<body>
+  <div class="app-container">
+    <div class="content-area" id="main-content">
+       
+       <!-- VIEWS -->
+       <!-- 0. Login / Portada View -->
+       <div id="view-login" class="view active">
+          <div class="login-bg">
+             <div class="login-shape shape-1"></div>
+             <div class="login-shape shape-2"></div>
+             <div class="login-particles"></div>
+             <div class="login-content">
+                 
+                 <!-- SVG Logo approximation -->
+                 <svg class="login-logo" viewBox="0 0 200 150" fill="none" stroke="#00e5ff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M50 40 C30 30, 20 60, 30 100 C35 115, 45 110, 50 90" />
+                    <path d="M50 40 C60 10, 110 5, 120 40 C130 70, 110 110, 70 110 C45 110, 45 70, 45 70" />
+                    <path d="M110 40 L120 10 L145 35 L170 15 L165 60 C180 80, 170 120, 140 120 C100 120, 90 90, 105 60" />
+                 </svg>
+
+                 <h1 class="login-title">appPet°</h1>
+                 
+                 <form class="login-form" id="auth-form" onsubmit="app.submitAuth(event)">
+                    <input type="text" id="auth-user" class="login-input" placeholder="USUARIO" required />
+                    <input type="password" id="auth-pass" class="login-input" placeholder="CONTRASEÑA" required />
+                    <button type="submit" id="auth-btn" class="login-btn">INICIAR SESION</button>
+                    
+                    <p style="color: white; font-size: 13px; text-align: center; margin-top: 10px; cursor: pointer; text-shadow: 0 1px 2px rgba(0,0,0,0.5);" onclick="app.toggleAuthMode()">
+                       ¿No tienes cuenta? <b>Regístrate aquí</b>
+                    </p>
+                 </form>
+             </div>
+          </div>
+       </div>
+
+       <!-- 1. Situation View / Home -->
+       <div id="view-situation" class="view">
+          <div class="hero-section">
+             <div class="hero-overlay"></div>
+             <div class="hero-content">
+                 <h1>PetFinder 🐾</h1>
+                 <p>Conectando familias con sus mejores amigos en toda Venezuela.</p>
+             </div>
+          </div>
+
+          <div class="situation-container" style="margin-top: -30px; border-radius: 30px 30px 0 0; background: #f7f9fc; position: relative; z-index: 10; padding-top: 2.5rem;">
+            <h2 class="situation-title" style="margin-bottom: 1.5rem; font-size: 1.5rem;">¿Cómo podemos ayudarte hoy?</h2>
+            
+            <div class="cards-wrapper">
+              <div class="situation-card styling-lost" onclick="app.navigate('report', 'lost')">
+                <div class="card-icon-wrapper"><span class="card-emoji">😿</span></div>
+                <div class="card-info">
+                   <p class="card-text">Perdí a mi mascota</p>
+                   <span class="card-subtext">Crear alerta prioritaria</span>
+                </div>
+              </div>
+
+              <div class="situation-card styling-found" onclick="app.navigate('report', 'found')">
+                <div class="card-icon-wrapper"><span class="card-emoji">🐶</span></div>
+                <div class="card-info">
+                   <p class="card-text">Encontré una mascota</p>
+                   <span class="card-subtext">Ayudarla a volver a casa</span>
+                </div>
+              </div>
+
+              <div class="situation-card styling-stray" onclick="app.navigate('report', 'stray')">
+                <div class="card-icon-wrapper"><span class="card-emoji">👀</span></div>
+                <div class="card-info">
+                   <p class="card-text">Vi una en la calle</p>
+                   <span class="card-subtext">Reportar avistamiento local</span>
+                </div>
+              </div>
+            </div>
+          </div>
+       </div>
+
+       <!-- 2. Map View -->
+       <div id="view-map" class="view" style="display: none;">
+          <div class="home-container">
+            <div class="map-wrapper">
+              
+              <div class="floating-top-card">
+                <div class="pet-avatar-wrapper">
+                  <img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=150&q=80" alt="Buddy" class="pet-avatar" />
+                  <div class="battery-indicator">60%</div>
+                </div>
+                <div class="top-card-center">
+                  <span class="search-status">Buscando a</span>
+                  <strong class="pet-name">BUDDY</strong>
+                </div>
+                <div class="top-card-right">
+                  <strong class="distance">2 km</strong>
+                  <span class="distance-label">de casa</span>
+                </div>
+              </div>
+
+              <!-- Map Container -->
+              <div id="map"></div>
+
+              <div class="floating-bottom-action">
+                <p class="update-time">Actualizado hace 1 minuto</p>
+                <button class="btn-pet-found" onclick="alert('Mascota encontrada! Estado actualizado.')">MASCOTA ENCONTRADA</button>
+              </div>
+            </div>
+          </div>
+       </div>
+
+       <!-- 3. Report View -->
+       <div id="view-report" class="view" style="display: none;">
+          <div class="report-container">
+            <h2>Reportar Mascota</h2>
+            <p class="subtitle">Ayuda a una mascota a volver a casa.</p>
+            
+            <form onsubmit="app.submitReport(event)" class="report-form">
+              <div class="form-group">
+                <label>Estado</label>
+                <div class="radio-group">
+                  <label class="radio-btn" id="lbl-lost">
+                    <input type="radio" name="status" value="perdido" onchange="app.updateFormUI()" />
+                    He perdido a mi mascota
+                  </label>
+                  <label class="radio-btn" id="lbl-found">
+                    <input type="radio" name="status" value="encontrado" onchange="app.updateFormUI()" />
+                    He encontrado una mascota
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Nombre (opcional si es encontrado)</label>
+                <input type="text" id="pet-name" placeholder="Ej. Max" />
+              </div>
+
+              <div class="form-group">
+                <label>Número de Teléfono (Contacto prioritario)</label>
+                <input type="tel" id="pet-phone" placeholder="Ej. +58 414 123 4567" required />
+              </div>
+
+              <div class="form-group">
+                <label>Estado (Ubicación de pérdida/hallazgo)</label>
+                <select id="pet-state">
+                  <option value="Amazonas">Amazonas</option>
+                  <option value="Anzoátegui">Anzoátegui</option>
+                  <option value="Apure">Apure</option>
+                  <option value="Aragua">Aragua</option>
+                  <option value="Barinas">Barinas</option>
+                  <option value="Bolívar">Bolívar</option>
+                  <option value="Carabobo">Carabobo</option>
+                  <option value="Cojedes">Cojedes</option>
+                  <option value="Delta Amacuro">Delta Amacuro</option>
+                  <option value="Distrito Capital" selected>Distrito Capital / Caracas</option>
+                  <option value="Falcón">Falcón</option>
+                  <option value="Guárico">Guárico</option>
+                  <option value="Lara">Lara</option>
+                  <option value="Mérida">Mérida</option>
+                  <option value="Miranda">Miranda</option>
+                  <option value="Monagas">Monagas</option>
+                  <option value="Nueva Esparta">Nueva Esparta</option>
+                  <option value="Portuguesa">Portuguesa</option>
+                  <option value="Sucre">Sucre</option>
+                  <option value="Táchira">Táchira</option>
+                  <option value="Trujillo">Trujillo</option>
+                  <option value="La Guaira">La Guaira (Vargas)</option>
+                  <option value="Yaracuy">Yaracuy</option>
+                  <option value="Zulia">Zulia</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Dirección específica o Sector (Referencia)</label>
+                <input type="text" id="pet-address" placeholder="Ej. Sector centro, urb. Las Palmas..." />
+              </div>
+
+              <div class="form-group">
+                <label>Tipo de Mascota</label>
+                <select id="pet-type">
+                  <option value="perro">Perro 🐕</option>
+                  <option value="gato">Gato 🐈</option>
+                  <option value="ave">Ave 🦜</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Foto de la Mascota</label>
+                <div class="file-upload">
+                  <span>📸 Subir Foto(s)</span>
+                  <input type="file" id="pet-image" accept="image/*" multiple />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Breve Descripción</label>
+                <textarea id="pet-desc" rows="4" placeholder="Detalles, marcas..."></textarea>
+              </div>
+
+              <button type="submit" class="btn-submit">Crear Reporte</button>
+            </form>
+          </div>
+       </div>
+
+       <!-- 4. Alerts View -->
+       <div id="view-alerts" class="view" style="display: none;">
+          <div class="alerts-container">
+            <h2>Mis Alertas</h2>
+            <p class="subtitle">Fichas de mascotas reportadas</p>
+            <div class="alerts-feed" id="alerts-feed">
+               <!-- Tarjetas insertadas dinámicamente js -->
+            </div>
+          </div>
+       </div>
+
+       <!-- 5. Advice View -->
+       <div id="view-advice" class="view" style="display: none;">
+          <div class="generic-container" style="background: white; padding-bottom: 90px;">
+            <h2>💡 Consejos Útiles</h2>
+            <p class="subtitle" style="margin-bottom: 1.5rem;">Aumenta las probabilidades de volver a ver a tu mejor amigo.</p>
+            
+            <div class="advice-card" style="background:#fff3e0; padding:1.5rem; border-radius:12px; margin-bottom:1rem; border:1px solid #ffe0b2;">
+              <h3 style="color:#e65100; margin-bottom:0.5rem; font-size:1.1rem;">🕵️‍♂️ Si acabas de perder a tu mascota:</h3>
+              <ul style="padding-left:1.5rem; color:#555; line-height:1.6; font-size:0.95rem;">
+                <li style="margin-bottom:0.5rem;"><strong>No entres en pánico:</strong> Mantén la calma temporalmente para liderar la búsqueda enfocada.</li>
+                <li style="margin-bottom:0.5rem;"><strong>Busca en casa a fondo:</strong> Perros y gatos asustados suelen esconderse debajo de camas, sótanos o techos.</li>
+                <li style="margin-bottom:0.5rem;"><strong>Recorre el vecindario de prisa:</strong> Lleva su juguete favorito o golosinas. Agítalo y llámalo por su nombre gentilmente sin gritar con desespero (podrías ahuyentarlo más).</li>
+                <li style="margin-bottom:0.5rem;"><strong>Usa la App:</strong> Crea el reporte en PetFinder de inmediato. Esto informará a usuarios de tu estado y en toda Venezuela para que lo mantengan en el radar.</li>
+              </ul>
+            </div>
+
+            <div class="advice-card" style="background:#e3f2fd; padding:1.5rem; border-radius:12px; margin-bottom:1rem; border:1px solid #bbdefb;">
+              <h3 style="color:#0d47a1; margin-bottom:0.5rem; font-size:1.1rem;">🛡️ Cómo evitar que se pierdan:</h3>
+              <ul style="padding-left:1.5rem; color:#555; line-height:1.6; font-size:0.95rem;">
+                <li style="margin-bottom:0.5rem;"><strong>Asegura rejas y vallas:</strong> Especialmente si acabas de mudarte, identifica los espacios por los que el animal podría deslizarse.</li>
+                <li style="margin-bottom:0.5rem;"><strong>Collar vital:</strong> Asegúrate de que lleve placa identificatoria en el collar con 2 números de teléfonos de contacto tuyos. Es la diferencia entre semanas perdido versus minutos.</li>
+                <li style="margin-bottom:0.5rem;"><strong>Paseo de seguridad:</strong> No te fíes en sitios no vallados. Los ruidos fuertes como truenos, motos o fuegos artificiales pueden asustarlos provocando que huyan si no usan su correa.</li>
+              </ul>
+            </div>
+          </div>
+       </div>
+
+       <!-- 6. Menu View -->
+       <div id="view-menu" class="view" style="display: none;">
+          <div class="menu-container">
+            <div class="user-profile-header">
+                <img src="https://ui-avatars.com/api/?name=Usuario&background=71b49b&color=fff&size=128" id="menu-avatar-img" alt="User" class="menu-avatar" />
+                <div class="menu-user-info">
+                   <h3 id="menu-user-name">Usuario</h3>
+                   <p>Amante de los animales 🐶</p>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <h4>Tu Cuenta</h4>
+                <a href="#" class="menu-item" onclick="app.navigate('alerts')">
+                   <div class="menu-item-icon">📋</div>
+                   <span>Mis Reportes Activos</span>
+                   <div class="menu-item-arrow">›</div>
+                </a>
+                <a href="#" class="menu-item">
+                   <div class="menu-item-icon">⭐</div>
+                   <span>Mascotas Guardadas</span>
+                   <div class="menu-item-arrow">›</div>
+                </a>
+            </div>
+
+            <div class="menu-section">
+                <h4>Ajustes de la App</h4>
+                <a href="#" class="menu-item">
+                   <div class="menu-item-icon">🔔</div>
+                   <span>Notificaciones Push</span>
+                   <div class="menu-toggle">ON</div>
+                </a>
+                <a href="#" class="menu-item">
+                   <div class="menu-item-icon">📍</div>
+                   <span>Radio de Búsqueda</span>
+                   <div class="menu-toggle" style="color:var(--secondary-color); background:#e3f2fd;">15 km</div>
+                </a>
+            </div>
+
+            <div class="menu-section">
+                <h4>Soporte</h4>
+                <a href="#" class="menu-item">
+                   <div class="menu-item-icon">💬</div>
+                   <span>Contactar a Soporte</span>
+                   <div class="menu-item-arrow">›</div>
+                </a>
+                <a href="#" class="menu-item" style="color: var(--danger-color);" onclick="app.logout()">
+                   <div class="menu-item-icon">🚪</div>
+                   <span>Cerrar Sesión</span>
+                </a>
+            </div>
+            
+            <p class="menu-footer-text">appPet v1.0.0<br/>Hecho con ❤️ para las mascotas</p>
+          </div>
+       </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="bottom-nav">
+      <a href="#" class="nav-item active" onclick="app.navigate('situation')" id="nav-situation">
+        <span class="icon">⚠️</span><span>Alerta</span>
+      </a>
+      <a href="#" class="nav-item" onclick="app.navigate('map')" id="nav-map">
+        <span class="icon">🗺️</span><span>Mapa</span>
+      </a>
+      <a href="#" class="nav-item" onclick="app.navigate('alerts')" id="nav-alerts">
+        <span class="icon">🕒</span><span>Mis alertas</span>
+      </a>
+      <a href="#" class="nav-item" onclick="app.navigate('advice')" id="nav-advice">
+        <span class="icon">❓</span><span>Consejos</span>
+      </a>
+      <a href="#" class="nav-item" onclick="app.navigate('menu')" id="nav-menu">
+        <span class="icon">⚙️</span><span>Menú</span>
+      </a>
+    </nav>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js?v=1234"></script>
+</body>
+</html>

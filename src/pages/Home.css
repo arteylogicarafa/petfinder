@@ -1,0 +1,145 @@
+.home-container {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 70px); /* Adjusting for footer only */
+  position: relative;
+  background: white;
+}
+
+.map-wrapper {
+  flex: 1;
+  position: relative;
+}
+
+/* Floating Top Card */
+.floating-top-card {
+  position: absolute;
+  top: 60px; /* Leave space for potential status bar */
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  max-width: 400px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  z-index: 1000;
+}
+
+.pet-avatar-wrapper {
+  position: relative;
+  margin-right: 15px;
+}
+
+.pet-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--danger-color); /* Pink border */
+}
+
+.battery-indicator {
+  position: absolute;
+  top: -20px;
+  right: -5px;
+  font-size: 0.6rem;
+  color: white;
+  background: #333;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.top-card-center {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  border-right: 1px solid #eee;
+  padding-right: 10px;
+}
+
+.search-status {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.pet-name {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #222;
+}
+
+.top-card-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-left: 15px;
+}
+
+.distance {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #222;
+}
+
+.distance-label {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* Map specific tweaks */
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  background-color: #e5e5e5;
+}
+
+/* Floating Bottom UI */
+.floating-bottom-action {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 1000;
+  pointer-events: none; /* Let touches pass through to map if needed, re-enable for button */
+}
+
+.floating-bottom-action > * {
+  pointer-events: auto;
+}
+
+.update-time {
+  background: transparent;
+  color: #444;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 25px; /* Leave space below button */
+}
+
+.btn-pet-found {
+  background: var(--danger-color);
+  color: white;
+  font-weight: 800;
+  font-size: 1.2rem;
+  letter-spacing: 1px;
+  padding: 15px 40px;
+  border-radius: 30px;
+  border: none;
+  box-shadow: 0 4px 15px rgba(240, 75, 114, 0.4);
+  order: -1; /* Move above the text using flex order */
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.btn-pet-found:active {
+  transform: scale(0.95);
+}
